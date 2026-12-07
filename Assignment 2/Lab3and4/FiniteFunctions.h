@@ -1,6 +1,6 @@
 #include <string>
 #include <vector>
-#include "gnuplot-iostream.h"
+#include "../GNUplot/gnuplot-iostream.h"
 
 #pragma once //Replacement for IFNDEF
 

@@ -1,10 +1,11 @@
 #include <iostream>
+#include <cmath>
 #include <string>
 #include <vector>
 #include "FiniteFunctions.h"
 #include <filesystem> //To check extensions in a nice way
 
-#include "gnuplot-iostream.h" //Needed to produce plots (not part of the course) 
+#include "../GNUplot/gnuplot-iostream.h" //Needed to produce plots (not part of the course) 
 
 using std::filesystem::path;
 
@@ -25,7 +26,7 @@ FiniteFunction::FiniteFunction(double range_min, double range_max, std::string o
 }
 
 //Plots are called in the destructor
-//SUPACPP note: They syntax of the plotting code is not part of the course
+//SUPACPP note: The syntax of the plotting code is not part of the course
 FiniteFunction::~FiniteFunction(){
   Gnuplot gp; //Set up gnuplot object
   this->generatePlot(gp); //Generate the plot and save it to a png using "outfile" for naming 
@@ -61,9 +62,16 @@ double FiniteFunction::callFunction(double x) {return this->invxsquared(x);}; //
 Integration by hand (output needed to normalise function when plotting)
 ###################
 */ 
+
 double FiniteFunction::integrate(int Ndiv){ //private
-  //ToDo write an integrator
-  return -99;  
+  double sum = 0.0;
+  double step = (m_RMax - m_RMin) / (double)Ndiv;
+  double x = m_RMin;
+  for (int i = 0; i < Ndiv; i++) {
+    sum += this->callFunction(x) * step;
+    x += step;
+  }
+  return sum;  
 }
 double FiniteFunction::integral(int Ndiv) { //public
   if (Ndiv <= 0){
@@ -185,8 +193,10 @@ void FiniteFunction::generatePlot(Gnuplot &gp){
   std::filesystem::create_directories("Outputs/png");
 
   gp << "set output 'Outputs/png/" << m_FunctionName << ".png'\n";
+  // Set figure size:
+  // gp << "set terminal pngcairo size 800,600 enhanced font 'Verdana,10'\n";
   if (m_plotfunction==true && m_plotdatapoints==true && m_plotsamplepoints==true){
-    gp << "set terminal pngcairo\n";
+    gp << "set terminal pngcairo size 800,600 enhanced font 'Verdana,10'\n";
     gp << "set output 'Outputs/png/"<<m_FunctionName<<".png'\n"; 
     gp << "set xrange ["<<m_RMin<<":"<<m_RMax<<"]\n";
     gp << "set style line 1 lt 1 lw 2 pi 1 ps 0\n";
@@ -196,7 +206,7 @@ void FiniteFunction::generatePlot(Gnuplot &gp){
     gp.send1d(m_data);
   }
   else if (m_plotfunction==true && m_plotdatapoints==true){
-    gp << "set terminal pngcairo\n";
+    gp << "set terminal pngcairo size 800,600 enhanced font 'Verdana,10'\n";
     gp << "set output 'Outputs/png/"<<m_FunctionName<<".png'\n"; 
     gp << "set xrange ["<<m_RMin<<":"<<m_RMax<<"]\n";
     gp << "set style line 1 lt 1 lw 2 pi 1 ps 0\n";
@@ -205,7 +215,7 @@ void FiniteFunction::generatePlot(Gnuplot &gp){
     gp.send1d(m_data);
   }
   else if (m_plotfunction==true && m_plotsamplepoints==true){
-    gp << "set terminal pngcairo\n";
+    gp << "set terminal pngcairo size 800,600 enhanced font 'Verdana,10'\n";
     gp << "set output 'Outputs/png/"<<m_FunctionName<<".png'\n"; 
     gp << "set xrange ["<<m_RMin<<":"<<m_RMax<<"]\n";
     gp << "set style line 1 lt 1 lw 2 pi 1 ps 0\n";
@@ -214,7 +224,7 @@ void FiniteFunction::generatePlot(Gnuplot &gp){
     gp.send1d(m_samples);
   }
   else if (m_plotfunction==true){
-    gp << "set terminal pngcairo\n";
+    gp << "set terminal pngcairo size 800,600 enhanced font 'Verdana,10'\n";
     gp << "set output 'Outputs/png/"<<m_FunctionName<<".png'\n"; 
     gp << "set xrange ["<<m_RMin<<":"<<m_RMax<<"]\n";
     gp << "set style line 1 lt 1 lw 2 pi 1 ps 0\n";
@@ -223,7 +233,7 @@ void FiniteFunction::generatePlot(Gnuplot &gp){
   }
 
   else if (m_plotdatapoints == true){
-    gp << "set terminal pngcairo\n";
+    gp << "set terminal pngcairo size 800,600 enhanced font 'Verdana,10'\n";
     gp << "set output 'Outputs/png/"<<m_FunctionName<<".png'\n"; 
     gp << "set xrange ["<<m_RMin<<":"<<m_RMax<<"]\n";
     gp << "plot '-' with points ps 1 lc rgb 'black' pt 7 title 'data'\n";
@@ -231,7 +241,7 @@ void FiniteFunction::generatePlot(Gnuplot &gp){
   }
 
   else if (m_plotsamplepoints == true){
-    gp << "set terminal pngcairo\n";
+    gp << "set terminal pngcairo size 800,600 enhanced font 'Verdana,10'\n";
     gp << "set output 'Outputs/png/"<<m_FunctionName<<".png'\n"; 
     gp << "set xrange ["<<m_RMin<<":"<<m_RMax<<"]\n";
     gp << "plot '-' with points ps 2 lc rgb 'blue' title 'sampled data'\n";
